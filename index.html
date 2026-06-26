@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur PFEQ - Leçons Interactives</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configuration Babel stricte et propre exigée -->
+    <script>
+      Babel.registerPreset('react-classic', {
+        presets: [
+          [Babel.availablePresets['react'], { runtime: 'classic' }]
+        ]
+      });
+    </script>
+</head>
+<body class="bg-[#F8FAFC]">
+    
+    <div id="root"></div>
+
+    <!-- Code React de l'application -->
+    <script type="text/babel" data-presets="react-classic">
+        const { useState, useRef } = React;
+
+        // --- COMPOSANTS ICÔNES (SVG Inline pour compatibilité autonome totale) ---
+        const Layers = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>;
+        const BookOpen = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+        const Target = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+        const AlertCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+        const ImageIcon = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>;
+        const Zap = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
+        const Trash2 = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>;
+        const Plus = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+        const Settings = ({ className, style }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2.73-.73l-.22-.38a2 2 0 0 0-2.73-.73l-.38.22a2 2 0 0 0-.73 2.73l.25.43a2 2 0 0 1-.18 2 2 2 0 0 1-1.73 1h-.44a2 2 0 0 0-2 2v.44a2 2 0 0 0 2 2h.18a2 2 0 0 1 1.73 1l-.25.43a2 2 0 0 0 .73 2.73l.38.22a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 1 2 0l.43.25a2 2 0 0 0 2.73-.73l.38-.22a2 2 0 0 0 .73-2.73l-.25-.43a2 2 0 0 1 .18-2 2 2 0 0 1 1.73-1h.44a2 2 0 0 0 2-2v-.44a2 2 0 0 0-2-2h-.18a2 2 0 0 1-1.73-1l.25-.43a2 2 0 0 0-.73-2.73l-.38-.22a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 0-2.73.73Z"/><circle cx="12" cy="12" r="3"/></svg>;
+        const CheckCircle2 = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+        const Copy = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>;
+
+        const App = () => {
+          // --- ÉTATS DU FORMULAIRE ---
+          const [titre, setTitre] = useState('');
+          const [objectif, setObjectif] = useState('');
+
+          const [niveau, setNiveau] = useState('3e année');
+          const niveauxOptions = ['1re année', '2e année', '3e année', '4e année', '5e année', '6e année', 'Adaptation élèves en difficulté', 'Allophones', 'Enrichissement / douance', 'Groupe multiniveau'];
+
+          const [duree, setDuree] = useState('20 minutes');
+          const dureeOptions = ['10 minutes', '15 minutes', '20 minutes', '30 minutes', '45 minutes', '60 minutes', '90 minutes', 'Libre'];
+
+          const [typesLecon, setTypesLecon] = useState(['Enseignement explicite']);
+          const typeLeconOptions = ['Découverte', 'Enseignement explicite', 'Capsule interactive', 'Atelier autonome', 'Révision', 'Consolidation', 'Pratique guidée', 'Pratique autonome', 'Mini-leçon', 'Préparation évaluation', 'Séquence complète'];
+
+          const [domaines, setDomaines] = useState(['Grammaire']);
+          const domaineOptions = ['Grammaire', 'Conjugaison', 'Orthographe grammaticale', 'Orthographe d\'usage', 'Syntaxe', 'Ponctuation', 'Vocabulaire', 'Analyse grammaticale', 'Manipulations syntaxiques'];
+
+          const [regles, setRegles] = useState('');
+
+          const [contexte, setContexte] = useState('école');
+          const contexteOptions = ['école', 'vie quotidienne', 'animaux', 'sports', 'nature', 'fantaisie', 'science-fiction', 'enquête', 'saisons', 'humour', 'libre'];
+          
+          const [stylePedagogique, setStylePedagogique] = useState('découverte guidée');
+          const stylePedagogiqueOptions = ['explicite', 'découverte guidée', 'manipulation', 'narratif', 'gamification', 'défis', 'autonomie guidée', 'inclusif', 'ludique'];
+
+          const [styleVisuel, setStyleVisuel] = useState('moderne éducatif');
+          const styleVisuelOptions = ['moderne éducatif', 'minimaliste', 'coloré', 'professionnel', 'inspiré plateformes éducatives (sans copie)'];
+
+          const [interactivite, setInteractivite] = useState(7);
+          const [objectifsSpeciaux, setObjectifsSpeciaux] = useState('');
+
+          const typesActiviteOptions = [
+            'Explication', 
+            'Exercice QCM', 
+            'Exercice réponse courte', 
+            'Manipulation interactive (glisser/déposer)', 
+            'Activité interactive', 
+            'Défi logique', 
+            'Démonstration visuelle', 
+            'Synthèse', 
+            'Vrai ou faux', 
+            'Sélectionner avec le curseur', 
+            'Autre'
+          ];
+
+          const nextTabId = useRef(1);
+          const [onglets, setOnglets] = useState([
+            { id: 'tab_0', nom: 'Découverte', types: ['Explication'], autreType: '', description: '' }
+          ]);
+
+          const [generatedPrompt, setGeneratedPrompt] = useState('');
+          const [isCopied, setIsCopied] = useState(false);
+          const resultRef = useRef(null);
+
+          // --- LOGIQUE METIER ---
+          const toggleSelection = (state, setter, item) => {
+            if (state.includes(item)) {
+              setter(state.filter(i => i !== item));
+            } else {
+              setter([...state, item]);
+            }
+          };
+
+          const addOnglet = () => {
+            const newId = `tab_${nextTabId.current++}`;
+            setOnglets([...onglets, { id: newId, nom: '', types: ['Explication'], autreType: '', description: '' }]);
+          };
+
+          const removeOnglet = (id) => {
+            if (onglets.length > 1) {
+              setOnglets(onglets.filter(o => o.id !== id));
+            }
+          };
+
+          const updateOnglet = (id, field, value) => {
+            setOnglets(onglets.map(o => o.id === id ? { ...o, [field]: value } : o));
+          };
+
+          const toggleOngletType = (id, typeActivite) => {
+            setOnglets(onglets.map(o => {
+              if (o.id === id) {
+                const newTypes = o.types.includes(typeActivite)
+                  ? o.types.filter(t => t !== typeActivite)
+                  : [...o.types, typeActivite];
+                return { ...o, types: newTypes };
+              }
+              return o;
+            }));
+          };
+
+          const handleGenerate = () => {
+            const hasEmptyOngletTypes = onglets.some(o => o.types.length === 0);
+
+            if (!titre || !objectif || !regles || typesLecon.length === 0 || domaines.length === 0 || hasEmptyOngletTypes) {
+              alert("Veuillez remplir tous les champs obligatoires (Titre, Objectif, Type de leçon, Domaine, Le cœur de la leçon, et au moins un type d'activité par onglet).");
+              return;
+            }
+
+            const ongletsText = onglets.map((o, i) => {
+              const typesFinal = o.types.map(t => t === 'Autre' ? (o.autreType || 'Autre (non spécifié)') : t).join(', ');
+              return `\n### Onglet ${i + 1} : ${o.nom || `Onglet sans nom`}
+- **Type(s) d'activité(s)** : ${typesFinal}
+- **Contexte / Directives pédagogiques** : ${o.description || 'Laisser l\'IA concevoir selon l\'objectif global.'}`;
+            }).join('\n');
+
+            const promptText = `**MÉTA-RÔLE ET MISSION**
+Tu es un Développeur React Senior et un Expert en Pédagogie (PFEQ). 
+Ta mission est de coder UNE APPLICATION WEB INTERACTIVE ÉDUCATIVE COMPLÈTE, DE QUALITÉ PRODUCTION, SANS AUCUN BUG, ET VISUELLEMENT PARFAITE.
+
+**CONTRAINTES TECHNIQUES OBLIGATOIRES (STRICT ET NON NÉGOCIABLE)**
+1. **Un seul fichier** : Tout le code (HTML, Tailwind CSS, React JS, logique) doit être contenu dans une seule réponse/fichier.
+2. **⚠️ RÈGLE BABEL OBLIGATOIRE** : Tu DOIS inclure exactement ce code dans le <head> sans aucun doublon :
+<script>
+  Babel.registerPreset('react-classic', {
+    presets: [
+      [Babel.availablePresets['react'], { runtime: 'classic' }]
+    ]
+  });
+<\/script>
+3. **REACT / JSX STRICT (CRITIQUE)** : Utilise IMPÉRATIVEMENT \`className\` au lieu de \`class\` pour tous les attributs CSS dans tes balises. L'utilisation de \`class=\` fera planter l'application.
+4. **UI/UX PARFAITE ET RESPONSIVE (CRITIQUE)** : 
+   - L'interface doit être visuellement impeccable : **AUCUNE coupure de texte, de bouton ou de rectangle de couleur**.
+   - **BANNIS** les hauteurs fixes strictes (ex: \`h-64\`) pour les conteneurs de contenu. Utilise des hauteurs fluides (\`min-h-full\`, \`h-auto\`, \`flex-1\`).
+   - Assure-toi que les textes longs s'adaptent (\`break-words\`) et que les zones d'activités ont un défilement si nécessaire (\`overflow-y-auto\`).
+   - Design optimisé pour TNI : interface aérée, très gros boutons, contrastes élevés.
+5. **LOGIQUE D'ÉTAT SANS BUG (BÉTON)** :
+   - La logique React doit être infaillible. 
+   - **Passage à la question suivante :** Lorsque l'utilisateur clique sur "Suivant", tu DOIS réinitialiser correctement TOUS les états locaux de la question (réponse sélectionnée, feedback affiché, statut correct/incorrect).
+   - **Gestion de fin de tableau :** Vérifie TOUJOURS les limites de tes tableaux (ex: \`if (currentIndex < questions.length - 1)\`). Gère élégamment la fin d'une activité (écran de félicitations/score) sans jamais causer de crash.
+6. **Gamification & Feedback** : Rétroaction immédiate (🟢 correct, 🔴 incorrect, 🟡 indice) avec des animations ou couleurs distinctes.
+
+---
+
+**1. INFORMATIONS GÉNÉRALES**
+- Titre de la leçon : ${titre}
+- Objectif pédagogique : ${objectif}
+
+**2. CONTEXTE PÉDAGOGIQUE**
+- Niveau scolaire : ${niveau}
+- Durée prévue : ${duree}
+- Type(s) de leçon : ${typesLecon.join(', ')}
+- Domaine(s) du français : ${domaines.join(', ')}
+
+**3. RÈGLES GRAMMATICALES ET CONJUGAISON (Cœur de la leçon)**
+[INSTRUCTIONS STRICTES : L'application DOIT cibler spécifiquement les notions suivantes et proposer des exercices en conséquence]
+${regles}
+
+**4. PARAMÈTRES DE STYLE ET VISUELS**
+- Thème / Contexte des exemples : ${contexte}
+- Style pédagogique : ${stylePedagogique}
+- Style visuel : ${styleVisuel}
+- Niveau d'interactivité global (1-10) : ${interactivite}/10
+
+**5. STRUCTURE DÉTAILLÉE DE L'APPLICATION (LES ONGLETS)**
+L'application doit être découpée en ${onglets.length} onglet(s) distinct(s) avec la progression et les mécaniques suivantes. 
+**Important : Implémente chaque onglet de façon modulaire et complète.**
+${ongletsText}
+
+**6. OBJECTIFS SPÉCIAUX / ERREURS FRÉQUENTES / PIÈGES**
+${objectifsSpeciaux || 'Aucun piège spécifique signalé. Reste vigilant sur les erreurs typiques du niveau.'}
+
+---
+**RÉSULTAT ATTENDU**
+Génère le code complet, final et fonctionnel de cette application React. Utilise Tailwind CSS pour le design. N'inclus aucun texte explicatif avant ou après le bloc de code. L'application doit être prête à l'emploi.`;
+
+            setGeneratedPrompt(promptText);
+            setTimeout(() => {
+              if (resultRef.current) {
+                resultRef.current.scrollIntoView({ behavior: 'smooth' });
+              }
+            }, 100);
+          };
+
+          const copyToClipboard = () => {
+            let textArea = document.createElement("textarea");
+            textArea.value = generatedPrompt;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+              document.execCommand('copy');
+              setIsCopied(true);
+              setTimeout(() => setIsCopied(false), 2000);
+            } catch (err) {
+              console.error('Erreur lors de la copie', err);
+            }
+            textArea.remove();
+          };
+
+          return (
+            <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans pb-32">
+              <header className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-600/10 sticky top-0 z-50">
+                <div className="max-w-4xl mx-auto px-6 py-5 flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <div className="p-2 bg-white/20 rounded-2xl backdrop-blur-sm">
+                      <Layers className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h1 className="text-2xl font-extrabold tracking-tight">Générateur PFEQ</h1>
+                      <p className="text-sm text-indigo-100 font-medium">Conception de leçons interactives de français</p>
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-4xl mx-auto px-4 mt-12 space-y-12">
+                <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }} className="space-y-12">
+                  
+                  {/* SECTION 1: INFOS GÉNÉRALES */}
+                  <section className="bg-white rounded-[2rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-slate-100 overflow-hidden">
+                    <div className="px-8 pt-8 pb-4 flex items-center space-x-4">
+                      <div className="p-3 bg-violet-50 rounded-2xl text-violet-600">
+                        <BookOpen className="w-7 h-7" />
+                      </div>
+                      <h2 className="text-2xl font-bold text-slate-800">1. Informations générales</h2>
+                    </div>
+                    <div className="px-8 pb-8 pt-2 space-y-6">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Titre de la leçon *</label>
+                        <input required type="text" value={titre} onChange={e => setTitre(e.target.value)} placeholder="Ex: L'accord du participe passé avec l'auxiliaire avoir" 
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 outline-none transition-all" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Objectif pédagogique *</label>
+                        <input required type="text" value={objectif} onChange={e => setObjectif(e.target.value)} placeholder="Ex: L'élève sera capable d'accorder le PP employé avec avoir quand le CD est placé avant." 
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 outline-none transition-all" />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* SECTION 2: CONTEXTE PÉDAGOGIQUE MULTIPLE */}
+                  <section className="bg-white rounded-[2rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-slate-100 overflow-hidden">
+                    <div className="px-8 pt-8 pb-4 flex items-center space-x-4">
+                      <div className="p-3 bg-emerald-50 rounded-2xl text-emerald-600">
+                        <Target className="w-7 h-7" />
+                      </div>
+                      <h2 className="text-2xl font-bold text-slate-800">2. Contexte pédagogique</h2>
+                    </div>
+                    <div className="px-8 pb-8 pt-2 space-y-8">
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Niveau scolaire</label>
+                          <select value={niveau} onChange={e => setNiveau(e.target.value)} 
+                            className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all cursor-pointer">
+                            {niveauxOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Durée estimée</label>
+                          <select value={duree} onChange={e => setDuree(e.target.value)} 
+                            className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all cursor-pointer">
+                            {dureeOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-3 ml-1">Type(s) de leçon (Sélection multiple) *</label>
+                        <div className="flex flex-wrap gap-2">
+                          {typeLeconOptions.map(type => (
+                            <button 
+                              key={type} type="button"
+                              onClick={() => toggleSelection(typesLecon, setTypesLecon, type)}
+                              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
+                                typesLecon.includes(type) 
+                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/20' 
+                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50 hover:border-emerald-200'
+                              }`}
+                            >
+                              {type}
+                            </button>
+                          ))}
+                        </div>
+                        {typesLecon.length === 0 && <p className="text-red-500 text-xs mt-2 ml-1">Veuillez sélectionner au moins un type.</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-3 ml-1">Domaine(s) (Sélection multiple) *</label>
+                        <div className="flex flex-wrap gap-2">
+                          {domaineOptions.map(dom => (
+                            <button 
+                              key={dom} type="button"
+                              onClick={() => toggleSelection(domaines, setDomaines, dom)}
+                              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
+                                domaines.includes(dom) 
+                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/20' 
+                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-emerald-50 hover:border-emerald-200'
+                              }`}
+                            >
+                              {dom}
+                            </button>
+                          ))}
+                        </div>
+                        {domaines.length === 0 && <p className="text-red-500 text-xs mt-2 ml-1">Veuillez sélectionner au moins un domaine.</p>}
+                      </div>
+
+                    </div>
+                  </section>
+
+                  {/* SECTION 3: RÈGLES CRITIQUES */}
+                  <section className="bg-gradient-to-br from-indigo-50/80 to-blue-50/80 rounded-[2rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-indigo-100 overflow-hidden relative">
+                    <div className="px-8 pt-8 pb-4 flex items-center space-x-4">
+                      <div className="p-3 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-600/30">
+                        <AlertCircle className="w-7 h-7" />
+                      </div>
+                      <h2 className="text-2xl font-bold text-indigo-950">3. Le cœur de la leçon *</h2>
+                    </div>
+                    <div className="px-8 pb-8 pt-2 space-y-4 relative z-10">
+                      <p className="text-indigo-800/80 font-medium ml-1">
+                        Détaillez ici les règles, exceptions, verbes spécifiques ou difficultés que l'application doit absolument intégrer et tester.
+                      </p>
+                      <textarea required value={regles} onChange={e => setRegles(e.target.value)} 
+                        placeholder="Ex: Utiliser uniquement des verbes du 1er groupe. Rappeler la règle du 'e' devant le 'a' ou 'o' (mangeons, plaçait)..." 
+                        rows={5}
+                        className="w-full rounded-2xl border-indigo-200 border bg-white/80 backdrop-blur-sm p-5 text-indigo-950 focus:bg-white focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all resize-y text-lg font-medium placeholder:text-indigo-300"></textarea>
+                    </div>
+                  </section>
+
+                  {/* SECTION 4: STYLE ET PARAMÉTRAGE */}
+                  <section className="bg-white rounded-[2rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-slate-100 overflow-hidden">
+                    <div className="px-8 pt-8 pb-4 flex items-center space-x-4">
+                      <div className="p-3 bg-pink-50 rounded-2xl text-pink-600">
+                        <ImageIcon className="w-7 h-7" />
+                      </div>
+                      <h2 className="text-2xl font-bold text-slate-800">4. Ambiance et visuels</h2>
+                    </div>
+                    <div className="px-8 pb-8 pt-2 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Thème / Contexte</label>
+                        <select value={contexte} onChange={e => setContexte(e.target.value)} 
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-pink-500/10 focus:border-pink-500 outline-none transition-all cursor-pointer">
+                          {contexteOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Style pédagogique</label>
+                        <select value={stylePedagogique} onChange={e => setStylePedagogique(e.target.value)} 
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-pink-500/10 focus:border-pink-500 outline-none transition-all cursor-pointer">
+                          {stylePedagogiqueOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Style visuel</label>
+                        <select value={styleVisuel} onChange={e => setStyleVisuel(e.target.value)} 
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-pink-500/10 focus:border-pink-500 outline-none transition-all cursor-pointer">
+                          {styleVisuelOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* SECTION 5: ONGLETS DÉTAILLÉS */}
+                  <section className="bg-white rounded-[2rem] shadow-sm hover:shadow-md transition-shadow duration-300 border border-slate-100 overflow-hidden">
+                    <div className="px-8 pt-8 pb-4 flex items-center space-x-4">
+                      <div className="p-3 bg-amber-50 rounded-2xl text-amber-500">
+                        <Zap className="w-7 h-7 fill-amber-500/20" />
+                      </div>
+                      <h2 className="text-2xl font-bold text-slate-800">5. Mécaniques interactives et Onglets</h2>
+                    </div>
+                    
+                    <div className="px-8 pb-8 pt-2 space-y-8">
+                      
+                      <div className="bg-slate-50/50 p-6 rounded-3xl border border-slate-100">
+                        <div className="flex justify-between items-center mb-4">
+                          <label className="block font-semibold text-slate-700">Niveau d'interactivité global de l'application</label>
+                          <div className="px-4 py-1.5 bg-amber-100 text-amber-700 rounded-full font-bold text-sm">
+                            {interactivite} / 10
+                          </div>
+                        </div>
+                        <input type="range" min="1" max="10" value={interactivite} onChange={e => setInteractivite(parseInt(e.target.value))}
+                          className="w-full h-3 bg-slate-200 rounded-full appearance-none cursor-pointer accent-amber-500 transition-all hover:h-4" />
+                        <div className="flex justify-between mt-3 text-xs font-medium text-slate-400 px-1">
+                          <span>Simple lecture</span>
+                          <span>Manipulations ludiques</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <h3 className="font-bold text-slate-800 text-lg flex items-center mb-4">
+                          Structure des onglets
+                        </h3>
+                        
+                        {onglets.map((onglet, index) => (
+                          <div key={onglet.id} className="p-6 bg-white border-2 border-slate-100 rounded-[1.5rem] shadow-sm relative group transition-all focus-within:border-amber-200">
+                            
+                            <div className="flex justify-between items-center mb-4">
+                              <div className="flex items-center space-x-3">
+                                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-100 text-amber-600 font-bold text-sm">
+                                  {index + 1}
+                                </span>
+                                <h4 className="font-bold text-slate-700">Configuration de l'onglet</h4>
+                              </div>
+                              
+                              {onglets.length > 1 && (
+                                <button type="button" onClick={() => removeOnglet(onglet.id)} className="text-slate-300 hover:text-red-500 transition-colors p-2 rounded-full hover:bg-red-50">
+                                  <Trash2 className="w-5 h-5" />
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="mb-4">
+                              <label className="block text-xs font-semibold text-slate-500 mb-1 ml-1">Nom de l'onglet</label>
+                              <input type="text" required value={onglet.nom} onChange={e => updateOnglet(onglet.id, 'nom', e.target.value)} 
+                                placeholder="Ex: Découverte, Exercice 1, Défi final..."
+                                className="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-3 text-slate-700 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none" />
+                            </div>
+
+                            <div className="mb-4">
+                              <label className="block text-xs font-semibold text-slate-500 mb-2 ml-1">Type(s) d'activité (Sélection multiple) *</label>
+                              <div className="flex flex-wrap gap-2">
+                                {typesActiviteOptions.map(type => (
+                                  <button
+                                    key={type} type="button"
+                                    onClick={() => toggleOngletType(onglet.id, type)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${
+                                      onglet.types.includes(type)
+                                      ? 'bg-amber-500 border-amber-500 text-white shadow-sm shadow-amber-500/20'
+                                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50 hover:border-amber-200'
+                                    }`}
+                                  >
+                                    {type}
+                                </button>
+                                ))}
+                              </div>
+                              {onglet.types.length === 0 && <p className="text-red-500 text-xs mt-1 ml-1">Veuillez sélectionner au moins un type.</p>}
+                            </div>
+
+                            {onglet.types.includes('Autre') && (
+                              <div className="mb-4">
+                                <label className="block text-xs font-semibold text-slate-500 mb-1 ml-1">Précisez le type d'activité</label>
+                                <input type="text" required value={onglet.autreType} onChange={e => updateOnglet(onglet.id, 'autreType', e.target.value)} 
+                                  placeholder="Ex: Dictée interactive, Memory..."
+                                  className="w-full rounded-xl border-amber-200 border bg-amber-50/30 p-3 text-slate-700 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none" />
+                              </div>
+                            )}
+
+                            <div>
+                              <label className="block text-xs font-semibold text-slate-500 mb-1 ml-1">Contexte pédagogique / Directives</label>
+                              <textarea value={onglet.description} onChange={e => updateOnglet(onglet.id, 'description', e.target.value)} 
+                                placeholder="Ex: L'élève doit associer l'image avec la bonne phrase. S'il se trompe, lui rappeler la règle." rows={2}
+                                className="w-full rounded-xl border-slate-200 border bg-slate-50/50 p-3 text-slate-700 focus:bg-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none resize-y"></textarea>
+                            </div>
+
+                          </div>
+                        ))}
+
+                        <button type="button" onClick={addOnglet} 
+                          className="w-full py-4 border-2 border-dashed border-slate-300 rounded-[1.5rem] text-slate-500 font-bold flex items-center justify-center space-x-2 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-600 transition-colors">
+                          <Plus className="w-5 h-5" />
+                          <span>Ajouter un onglet</span>
+                        </button>
+
+                      </div>
+
+                      <div className="pt-6 border-t border-slate-100">
+                        <label className="block text-sm font-semibold text-slate-500 mb-2 ml-1">Objectifs spéciaux ou Pièges fréquents globaux</label>
+                        <textarea value={objectifsSpeciaux} onChange={e => setObjectifsSpeciaux(e.target.value)} 
+                          placeholder="Ex: Les élèves oublient souvent de souligner le noyau. Attention au piège du pluriel en -oux..." rows={3}
+                          className="w-full rounded-2xl border-slate-200 border bg-slate-50/50 p-4 text-slate-700 focus:bg-white focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 outline-none transition-all resize-y"></textarea>
+                      </div>
+
+                    </div>
+                  </section>
+
+                  <div className="flex justify-center pt-8 pb-12">
+                    <button type="submit" 
+                      className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xl py-5 px-12 rounded-[2rem] shadow-xl shadow-indigo-600/20 hover:shadow-2xl hover:shadow-indigo-600/40 transition-all transform hover:-translate-y-1 flex items-center space-x-4 border border-indigo-400/20">
+                      <Settings className="w-7 h-7 animate-spin-slow" style={{ animationDuration: '4s' }} />
+                      <span>Générer le Prompt de l'Application</span>
+                    </button>
+                  </div>
+                </form>
+
+                {generatedPrompt && (
+                  <div ref={resultRef} className="animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
+                    <div className="bg-[#0F172A] rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-800 ring-1 ring-white/10">
+                      <div className="bg-slate-800/50 backdrop-blur-md px-8 py-5 border-b border-slate-700/50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="bg-green-500/20 p-2 rounded-full">
+                            <CheckCircle2 className="w-6 h-6 text-green-400" />
+                          </div>
+                          <h2 className="text-xl font-bold text-white">Votre prompt est prêt !</h2>
+                        </div>
+                        <button 
+                          onClick={copyToClipboard}
+                          className={`flex items-center space-x-2 px-6 py-3 rounded-2xl font-bold transition-all ${
+                            isCopied 
+                              ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' 
+                              : 'bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg shadow-indigo-500/20'
+                          }`}
+                        >
+                          {isCopied ? <CheckCircle2 className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+                          <span>{isCopied ? 'Copié dans le presse-papier !' : 'Copier le prompt'}</span>
+                        </button>
+                      </div>
+                      
+                      <div className="p-8 bg-gradient-to-b from-slate-900 to-[#0F172A]">
+                        <p className="text-slate-400 text-sm mb-6 font-medium">
+                          Copiez le texte ci-dessous et collez-le dans l'interface de votre Intelligence Artificielle générative. Il contient désormais les règles de sécurité anti-crash et anti-coupure d'interface.
+                        </p>
+                        <div className="relative group">
+                          <textarea 
+                            readOnly
+                            value={generatedPrompt}
+                            className="w-full h-[500px] bg-slate-950/50 text-indigo-100/90 font-mono text-sm leading-relaxed p-6 rounded-3xl border border-slate-700/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none resize-y"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </main>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
